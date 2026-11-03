@@ -32,6 +32,31 @@ pub struct WorkspaceRenameParams {
     pub label: String,
 }
 
+/// Whether agent notifications from a workspace's panes are delivered.
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, Default,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum WorkspaceNotifications {
+    /// Deliver notifications under the global settings.
+    #[default]
+    On,
+    /// Mute notifications from panes that follow the workspace setting.
+    Off,
+}
+
+impl WorkspaceNotifications {
+    pub(crate) fn is_on(&self) -> bool {
+        *self == Self::On
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+pub struct WorkspaceNotificationsSetParams {
+    pub workspace_id: String,
+    pub notifications: WorkspaceNotifications,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 pub struct WorkspaceMoveParams {
     pub workspace_id: String,
@@ -73,6 +98,8 @@ pub struct WorkspaceInfo {
     pub tokens: HashMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub worktree: Option<WorkspaceWorktreeInfo>,
+    #[serde(default, skip_serializing_if = "WorkspaceNotifications::is_on")]
+    pub notifications: WorkspaceNotifications,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
